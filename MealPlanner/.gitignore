@@ -1,0 +1,4 @@
+node_modules/
+mealplanner.db
+*.db-shm
+*.db-wal

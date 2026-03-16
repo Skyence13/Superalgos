@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Planner</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Meal Planner</h1>
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="calendar">Calendar</button>
+            <button class="tab-btn" data-tab="recipes">Recipes</button>
+            <button class="tab-btn" data-tab="shopping">Shopping List</button>
+        </nav>
+    </header>
+
+    <main class="app-main">
+        <!-- CALENDAR TAB -->
+        <section id="tab-calendar" class="tab-panel active">
+            <div class="calendar-layout">
+                <div class="calendar-container">
+                    <div class="calendar-nav">
+                        <button id="cal-prev" class="icon-btn">&#8249;</button>
+                        <h2 id="cal-month-label"></h2>
+                        <button id="cal-next" class="icon-btn">&#8250;</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>Sun</span><span>Mon</span><span>Tue</span>
+                        <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                    </div>
+                    <div id="calendar-grid" class="calendar-grid"></div>
+                </div>
+                <div id="day-panel" class="day-panel hidden">
+                    <div class="day-panel-header">
+                        <h3 id="day-panel-title"></h3>
+                        <button id="day-panel-close" class="icon-btn">&#10005;</button>
+                    </div>
+                    <div id="day-meals-list" class="day-meals-list"></div>
+                    <button id="add-meal-btn" class="btn btn-primary">+ Add Meal</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECIPES TAB -->
+        <section id="tab-recipes" class="tab-panel hidden">
+            <div class="section-toolbar">
+                <h2>Recipes</h2>
+                <button id="add-recipe-btn" class="btn btn-primary">+ Add Recipe</button>
+            </div>
+            <div id="recipes-grid" class="recipes-grid"></div>
+        </section>
+
+        <!-- SHOPPING LIST TAB -->
+        <section id="tab-shopping" class="tab-panel hidden">
+            <div class="section-toolbar">
+                <h2>Shopping List</h2>
+            </div>
+            <div class="shopping-controls">
+                <label>From: <input type="date" id="shop-from"></label>
+                <label>To: <input type="date" id="shop-to"></label>
+                <button id="shop-refresh-btn" class="btn btn-secondary">Refresh</button>
+                <button id="shop-uncheck-all-btn" class="btn btn-ghost">Uncheck All</button>
+            </div>
+            <div id="shopping-list" class="shopping-list"></div>
+        </section>
+    </main>
+
+    <!-- ADD MEAL MODAL -->
+    <div id="meal-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="meal-modal-title">Add Meal</h3>
+                <button class="modal-close icon-btn">&#10005;</button>
+            </div>
+            <div class="modal-body">
+                <div id="meal-step-1">
+                    <label class="field-label">Meal Type</label>
+                    <div class="meal-type-grid">
+                        <button class="meal-type-btn" data-type="breakfast">Breakfast</button>
+                        <button class="meal-type-btn" data-type="lunch">Lunch</button>
+                        <button class="meal-type-btn" data-type="dinner">Dinner</button>
+                        <button class="meal-type-btn" data-type="snack">Snack</button>
+                    </div>
+                </div>
+                <div id="meal-step-2" class="hidden">
+                    <p class="step-label">How would you like to add this meal?</p>
+                    <div class="meal-source-options">
+                        <button id="meal-from-recipe-btn" class="source-btn">From Recipe</button>
+                        <button id="meal-custom-btn" class="source-btn">Custom Meal</button>
+                    </div>
+                </div>
+                <div id="meal-step-recipe" class="hidden">
+                    <label class="field-label">Select Recipe</label>
+                    <select id="meal-recipe-select" class="field-input">
+                        <option value="">Choose a recipe...</option>
+                    </select>
+                    <div id="recipe-portions-row" class="field-row hidden">
+                        <label class="field-label">Portions (multiplier)</label>
+                        <input type="number" id="meal-multiplier" class="field-input" value="1" min="0.25" step="0.25">
+                        <p id="recipe-serving-hint" class="hint-text"></p>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="meal-recipe-back-btn" class="btn btn-ghost">Back</button>
+                        <button id="meal-recipe-save-btn" class="btn btn-primary">Add to Day</button>
+                    </div>
+                </div>
+                <div id="meal-step-custom" class="hidden">
+                    <label class="field-label">Meal Name</label>
+                    <input type="text" id="meal-custom-name" class="field-input" placeholder="e.g. Leftovers">
+                    <label class="field-label">Ingredients <span class="hint-text">(optional)</span></label>
+                    <div id="custom-ingredients-list" class="ingredients-editor"></div>
+                    <button id="add-custom-ingredient-btn" class="btn btn-ghost btn-sm">+ Add Ingredient</button>
+                    <div class="modal-actions">
+                        <button id="meal-custom-back-btn" class="btn btn-ghost">Back</button>
+                        <button id="meal-custom-save-btn" class="btn btn-primary">Add to Day</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECIPE MODAL -->
+    <div id="recipe-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-card-wide">
+            <div class="modal-header">
+                <h3 id="recipe-modal-title">Add Recipe</h3>
+                <button class="modal-close icon-btn">&#10005;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-row">
+                    <label class="field-label">Recipe Name *</label>
+                    <input type="text" id="recipe-name" class="field-input" placeholder="e.g. Spaghetti Bolognese">
+                </div>
+                <div class="field-row-2col">
+                    <div>
+                        <label class="field-label">Base Servings</label>
+                        <input type="number" id="recipe-servings" class="field-input" value="4" min="0.5" step="0.5">
+                    </div>
+                </div>
+                <label class="field-label">Ingredients</label>
+                <div id="recipe-ingredients-list" class="ingredients-editor"></div>
+                <button id="add-recipe-ingredient-btn" class="btn btn-ghost btn-sm">+ Add Ingredient</button>
+                <label class="field-label" style="margin-top:1rem">Instructions</label>
+                <textarea id="recipe-instructions" class="field-textarea" rows="5" placeholder="Step-by-step instructions..."></textarea>
+                <div class="modal-actions">
+                    <button class="modal-close btn btn-ghost">Cancel</button>
+                    <button id="recipe-save-btn" class="btn btn-primary">Save Recipe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECIPE VIEW MODAL -->
+    <div id="recipe-view-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-card-wide">
+            <div class="modal-header">
+                <h3 id="recipe-view-name"></h3>
+                <button class="modal-close icon-btn">&#10005;</button>
+            </div>
+            <div class="modal-body">
+                <p class="recipe-serving-info" id="recipe-view-servings"></p>
+                <h4>Ingredients</h4>
+                <table id="recipe-view-ingredients" class="ingredients-table"></table>
+                <h4>Instructions</h4>
+                <p id="recipe-view-instructions" class="recipe-instructions-text"></p>
+                <div class="modal-actions">
+                    <button id="recipe-view-delete-btn" class="btn btn-danger">Delete</button>
+                    <button id="recipe-view-edit-btn" class="btn btn-secondary">Edit</button>
+                    <button class="modal-close btn btn-ghost">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/calendar.js"></script>
+    <script src="/js/recipes.js"></script>
+    <script src="/js/shopping.js"></script>
+</body>
+</html>
